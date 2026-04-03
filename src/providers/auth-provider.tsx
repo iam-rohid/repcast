@@ -34,17 +34,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data, error }) => {
-      console.log({ data, error });
-      setSession(data.session);
-      setIsLoaded(true);
-    });
-
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      console.log({ event, session });
       setSession(session);
+      if (event === "INITIAL_SESSION") {
+        setIsLoaded(true);
+      }
     });
 
     return () => {

@@ -1,10 +1,11 @@
+import Box from "@/components/box";
+import Text from "@/components/text";
 import React from "react";
-import { Text, View } from "react-native";
 
 export default function ScreenTwo() {
   return (
-    <View>
+    <Box>
       <Text>ScreenTwo</Text>
-    </View>
+    </Box>
   );
 }
