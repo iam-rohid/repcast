@@ -54,12 +54,12 @@ export default function Button({
         break;
       case "ghost":
         styles.push({
-          backgroundColor: theme.colors.mainBackground,
+          backgroundColor: theme.colors.background,
         });
         break;
       case "outlined":
         styles.push({
-          backgroundColor: theme.colors.mainBackground,
+          backgroundColor: theme.colors.background,
           borderWidth: 1,
           borderColor: theme.colors.border,
         });
@@ -101,7 +101,7 @@ export default function Button({
     size,
     theme.colors.secondary,
     theme.colors.destructive,
-    theme.colors.mainBackground,
+    theme.colors.background,
     theme.colors.border,
     theme.colors.primary,
     theme.spacing.md,
@@ -116,15 +116,15 @@ export default function Button({
       case "destructive":
         return theme.colors.destructiveForeground;
       case "ghost":
-        return theme.colors.mainForeground;
+        return theme.colors.foreground;
       case "outlined":
-        return theme.colors.mainForeground;
+        return theme.colors.foreground;
       default:
         return theme.colors.primaryForeground;
     }
   }, [
     theme.colors.destructiveForeground,
-    theme.colors.mainForeground,
+    theme.colors.foreground,
     theme.colors.primaryForeground,
     theme.colors.secondaryForeground,
     variant,

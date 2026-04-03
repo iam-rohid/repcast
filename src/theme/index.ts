@@ -17,8 +17,8 @@ const palette = {
 
 const defaultTheme = createTheme({
   colors: {
-    mainBackground: palette.white,
-    mainForeground: palette.gray900,
+    background: palette.white,
+    foreground: palette.gray900,
     primary: palette.gray900,
     primaryForeground: palette.white,
     transparent: "transparent",
@@ -29,6 +29,10 @@ const defaultTheme = createTheme({
     muted: palette.gray100,
     mutedForeground: palette.gray600,
     border: palette.gray200,
+    drawer: palette.white,
+    selection: "rgba(50, 137, 242, 0.3)",
+    overlay: "rgba(0,0,0,0.5)",
+    activeDrawerBackground: palette.gray100,
   },
   spacing: {
     xs: 4,
@@ -47,7 +51,7 @@ const defaultTheme = createTheme({
   },
   textVariants: {
     defaults: {
-      color: "mainForeground",
+      color: "foreground",
     },
   },
 });
@@ -58,8 +62,8 @@ const darkTheme: Theme = {
   ...defaultTheme,
   colors: {
     ...defaultTheme.colors,
-    mainBackground: palette.gray950,
-    mainForeground: palette.gray100,
+    background: palette.gray950,
+    foreground: palette.gray100,
     primary: palette.white,
     primaryForeground: palette.gray900,
     destructive: "#FF6567",
@@ -69,6 +73,9 @@ const darkTheme: Theme = {
     muted: palette.gray900,
     mutedForeground: palette.gray400,
     border: palette.gray700,
+    drawer: palette.gray900,
+    overlay: "rgba(63, 63, 70, 0.5)",
+    activeDrawerBackground: palette.gray800,
   },
 };
 

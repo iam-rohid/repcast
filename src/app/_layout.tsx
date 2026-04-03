@@ -1,5 +1,6 @@
 import "react-native-reanimated";
 
+import NativeStackHeader from "@/components/native-stack-header";
 import AuthProvider, { useAuth } from "@/providers/auth-provider";
 import ThemeProvider from "@/providers/theme-provider";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
@@ -10,7 +11,7 @@ import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export const unstable_settings = {
-  initialRouteName: "(tabs)",
+  initialRouteName: "(app)",
 };
 
 SplashScreen.setOptions({
@@ -52,9 +53,13 @@ function RootLayoutNav() {
   }, []);
 
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        header: (props) => <NativeStackHeader {...props} />,
+      }}
+    >
       <Stack.Protected guard={isAuthenticated}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(app)" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!isAuthenticated}>
         <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />

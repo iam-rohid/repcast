@@ -26,10 +26,10 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
       ..._rntheme,
       colors: {
         ..._rntheme.colors,
-        background: theme.colors.mainBackground,
-        text: theme.colors.mainForeground,
+        background: theme.colors.background,
+        text: theme.colors.foreground,
         border: theme.colors.border,
-        card: theme.colors.mainBackground,
+        card: theme.colors.background,
         notification: theme.colors.destructive,
         primary: theme.colors.primary,
       },
@@ -38,8 +38,8 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     colorScheme,
     theme.colors.border,
     theme.colors.destructive,
-    theme.colors.mainBackground,
-    theme.colors.mainForeground,
+    theme.colors.background,
+    theme.colors.foreground,
     theme.colors.primary,
   ]);
 
