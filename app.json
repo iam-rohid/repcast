@@ -14,7 +14,9 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "co.byteform.aifitnesstracker"
+      "bundleIdentifier": "co.byteform.aifitnesstracker",
+      "usesAppleSignIn": true,
+      "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "adaptiveIcon": {
@@ -29,7 +31,20 @@
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
-    "plugins": ["expo-router", "expo-font", "expo-web-browser", "expo-image"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-web-browser",
+      "expo-image",
+      "expo-secure-store",
+      [
+        "@react-native-google-signin/google-signin/app.plugin.js",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.401144618793-toq9sdhuvm6kpnpdkprnsqfcvpuh40m0"
+        }
+      ],
+      "expo-apple-authentication"
+    ],
     "experiments": {
       "typedRoutes": true
     }
