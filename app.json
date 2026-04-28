@@ -43,7 +43,8 @@
           "iosUrlScheme": "com.googleusercontent.apps.401144618793-toq9sdhuvm6kpnpdkprnsqfcvpuh40m0"
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true

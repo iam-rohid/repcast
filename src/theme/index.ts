@@ -19,12 +19,13 @@ const defaultTheme = createTheme({
   colors: {
     background: palette.white,
     foreground: palette.gray900,
+    card: palette.gray100,
     primary: palette.gray900,
     primaryForeground: palette.white,
     transparent: "transparent",
     destructive: "#FA2C36",
     destructiveForeground: palette.white,
-    secondary: palette.gray100,
+    secondary: palette.gray200,
     secondaryForeground: palette.gray900,
     muted: palette.gray100,
     mutedForeground: palette.gray600,
@@ -35,9 +36,10 @@ const defaultTheme = createTheme({
     activeDrawerBackground: palette.gray100,
   },
   spacing: {
-    xs: 4,
-    sm: 6,
-    md: 8,
+    xxs: 2,
+    xs: 6,
+    sm: 8,
+    md: 12,
     lg: 16,
     xl: 24,
     xxl: 32,
@@ -53,6 +55,13 @@ const defaultTheme = createTheme({
     defaults: {
       color: "foreground",
     },
+    sectionTitle: {
+      color: "mutedForeground",
+      fontSize: 14,
+      lineHeight: 20,
+      textTransform: "uppercase",
+      fontWeight: "600",
+    },
   },
 });
 
@@ -63,12 +72,13 @@ const darkTheme: Theme = {
   colors: {
     ...defaultTheme.colors,
     background: palette.gray950,
+    card: palette.gray900,
     foreground: palette.gray100,
     primary: palette.white,
     primaryForeground: palette.gray900,
     destructive: "#FF6567",
     destructiveForeground: "#000000",
-    secondary: palette.gray900,
+    secondary: palette.gray800,
     secondaryForeground: palette.gray100,
     muted: palette.gray900,
     mutedForeground: palette.gray400,

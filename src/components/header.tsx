@@ -15,9 +15,11 @@ import {
   NativeSyntheticEvent,
   Platform,
   Pressable,
+  StyleProp,
   StyleSheet,
   TextInputFocusEventData,
   TouchableOpacity,
+  ViewStyle,
 } from "react-native";
 import { TextInput } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -34,6 +36,7 @@ export interface HeaderProps {
   headerBottom?: () => ReactNode;
   topInset?: number;
   presentation?: NativeStackNavigationOptions["presentation"];
+  style?: StyleProp<ViewStyle>;
 }
 
 export default function Header({
@@ -44,6 +47,7 @@ export default function Header({
   headerBottom,
   topInset,
   presentation,
+  style,
 }: HeaderProps) {
   const [searchText, setSearchText] = useState("");
   const [isSearching, setIsSearching] = useState(false);
@@ -74,11 +78,16 @@ export default function Header({
 
   return (
     <Box
-      style={{
-        paddingTop:
-          topInset ??
-          (Platform.OS === "ios" && presentation === "modal" ? 8 : insets.top),
-      }}
+      style={[
+        {
+          paddingTop:
+            topInset ??
+            (Platform.OS === "ios" && presentation === "modal"
+              ? 8
+              : insets.top),
+        },
+        style,
+      ]}
       backgroundColor="background"
       borderBottomColor="border"
       borderBottomWidth={StyleSheet.hairlineWidth}

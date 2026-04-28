@@ -1,24 +1,50 @@
 import NativeStackHeader from "@/components/native-stack-header";
+import { useAuth } from "@/providers/auth-provider";
+import { useExercisesStore } from "@/stores/exercises";
+import { useWorkoutStore } from "@/stores/workout";
 import { Stack } from "expo-router";
-import React from "react";
+import React, { useEffect } from "react";
 
 export const unstable_settings = {
-  initialRouteName: "(drawer)",
+  initialRouteName: "(tabs)",
 };
 
 export default function AppLayout() {
+  const { session } = useAuth();
+  const loadExercises = useExercisesStore((state) => state.load);
+
+  useEffect(() => {
+    if (session?.user.id) {
+      useExercisesStore.getState().load(session.user.id);
+      useWorkoutStore.getState().loadActiveWorkout(session.user.id);
+    }
+  }, [loadExercises, session?.user.id]);
+
   return (
     <Stack
       screenOptions={{
         header: (props) => <NativeStackHeader {...props} />,
       }}
     >
-      <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
-      <Stack.Screen name="settings" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
-        name="login"
-        options={{ title: "Log In", headerBackTitle: "Back" }}
+        name="active-workout"
+        options={{
+          title: "Active Workout",
+          presentation: "fullScreenModal",
+          headerShown: false,
+        }}
       />
+      <Stack.Screen name="workouts/[id]/index" options={{ title: "Workout" }} />
+      <Stack.Screen
+        name="templates/create"
+        options={{
+          title: "Create Template",
+          presentation: "fullScreenModal",
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen name="login" options={{ title: "Log In" }} />
     </Stack>
   );
 }

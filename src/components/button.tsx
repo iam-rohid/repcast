@@ -74,9 +74,9 @@ export default function Button({
     switch (size) {
       case "sm":
         styles.push({
-          height: 44,
+          height: 40,
           borderRadius: 999,
-          paddingHorizontal: theme.spacing.md,
+          paddingHorizontal: theme.spacing.lg,
         });
         break;
       case "lg":
@@ -104,7 +104,6 @@ export default function Button({
     theme.colors.background,
     theme.colors.border,
     theme.colors.primary,
-    theme.spacing.md,
     theme.spacing.lg,
     theme.spacing.xl,
   ]);
