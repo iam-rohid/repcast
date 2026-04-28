@@ -6,10 +6,10 @@ import FullScreenLoadingModal from "@/components/full-screen-loading-modal";
 import Header, { HeaderIconButton } from "@/components/header";
 import Text from "@/components/text";
 import TextInput from "@/components/text-input";
+import { createTemplateAsync } from "@/api/templates";
 import { useAuth } from "@/providers/auth-provider";
 import { useTheme } from "@/providers/theme-provider";
-import { Tables, TablesInsert } from "@/types/database.types";
-import { supabase } from "@/utils/supabase";
+import { Tables } from "@/types/database.types";
 import { generateUUID } from "@/utils/uuid";
 import {
   BottomSheetModal,
@@ -82,38 +82,19 @@ export default function CreateTemplateScreen() {
 
     setIsSaving(true);
     try {
-      const { data: template } = await supabase
-        .from("templates")
-        .insert({ name, order: 1, profile_id: session.user.id })
-        .select("id")
-        .limit(1)
-        .single()
-        .throwOnError();
+      await createTemplateAsync(
+        session.user.id,
+        name,
+        exercises.map(({ id, exercise_id, order }) => ({ id, exercise_id, order })),
+      );
 
-      await supabase
-        .from("template_exercises")
-        .insert(
-          exercises.map(
-            (ex) =>
-              ({
-                template_id: template.id,
-                id: ex.id,
-                exercise_id: ex.exercise_id,
-                order: ex.order,
-              }) satisfies TablesInsert<"template_exercises">,
-          ),
-        )
-        .throwOnError();
-
-      queryClient.invalidateQueries({
-        queryKey: ["templates"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["templates"] });
 
       router.back();
     } catch (error) {
       console.error("Failed to create template", error);
     } finally {
-      setIsSaving(true);
+      setIsSaving(false);
     }
   };
 
