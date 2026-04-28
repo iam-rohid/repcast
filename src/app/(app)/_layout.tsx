@@ -12,13 +12,14 @@ export const unstable_settings = {
 export default function AppLayout() {
   const { session } = useAuth();
   const loadExercises = useExercisesStore((state) => state.load);
+  const loadActiveWorkout = useWorkoutStore((state) => state.loadActiveWorkout);
 
   useEffect(() => {
     if (session?.user.id) {
-      useExercisesStore.getState().load(session.user.id);
-      useWorkoutStore.getState().loadActiveWorkout(session.user.id);
+      loadExercises(session.user.id);
+      loadActiveWorkout(session.user.id);
     }
-  }, [loadExercises, session?.user.id]);
+  }, [loadExercises, loadActiveWorkout, session?.user.id]);
 
   return (
     <Stack

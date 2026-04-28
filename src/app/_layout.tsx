@@ -12,6 +12,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
 
 export const unstable_settings = {
   initialRouteName: "(app)",
@@ -46,6 +47,7 @@ export default function RootLayout() {
             <AuthProvider>
               <ThemeProvider>
                 <RootLayoutNav />
+                <Toast />
               </ThemeProvider>
             </AuthProvider>
           </QueryClientProvider>

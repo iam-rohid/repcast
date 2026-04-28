@@ -1,8 +1,8 @@
 import { Tables, TablesUpdate } from "@/types/database.types";
 import { supabase } from "@/utils/supabase";
-import { pushToQueue, startSync, stopSync } from "@/utils/sync";
 import { generateUUID } from "@/utils/uuid";
 import { create } from "zustand";
+import Toast from "react-native-toast-message";
 
 export interface WorkoutState {
   workoutId: string | null;
@@ -21,19 +21,19 @@ export interface WorkoutState {
 
 export interface WorkoutActions {
   loadActiveWorkout: (userId: string) => Promise<void>;
-  startWorkout: (userId: string) => void;
+  startWorkout: (userId: string) => Promise<void>;
   finishWorkout: () => Promise<void>;
   discardWorkout: () => Promise<void>;
-  addExercises: (exercises: Tables<"exercises">[]) => void;
-  removeWorkoutExercise: (workoutExerciseId: string) => void;
+  addExercises: (exercises: Tables<"exercises">[]) => Promise<void>;
+  removeWorkoutExercise: (workoutExerciseId: string) => Promise<void>;
   addSet: (
     workoutExerciseId: string,
     defaults?: Omit<
       TablesUpdate<"workout_exercise_sets">,
       "id" | "created_at" | "updated_at" | "order" | "workout_exercise_id"
     >,
-  ) => void;
-  removeSet: (workoutExerciseId: string, setId: string) => void;
+  ) => Promise<void>;
+  removeSet: (workoutExerciseId: string, setId: string) => Promise<void>;
 }
 
 export type WorkoutStore = WorkoutState & WorkoutActions;
@@ -52,11 +52,6 @@ export const useWorkoutStore = create<WorkoutStore>()((set, get) => ({
   isLoaded: false,
 
   loadActiveWorkout: async (userId: string) => {
-    const state = get();
-    if (state.status === "active") {
-      await stopSync();
-    }
-
     const { data } = await supabase
       .from("workouts")
       .select(
@@ -76,75 +71,64 @@ export const useWorkoutStore = create<WorkoutStore>()((set, get) => ({
         status: "active",
         isLoaded: true,
       });
-
-      startSync();
     } else {
       set(initialState);
     }
   },
 
-  startWorkout: (userId) => {
+  startWorkout: async (userId) => {
     const workoutId = generateUUID();
     const now = new Date().toISOString();
 
-    set({
-      workoutId,
-      startedAt: now,
-      exercises: [],
-      status: "active",
-    });
+    set({ workoutId, startedAt: now, exercises: [], status: "active" });
 
-    pushToQueue({
-      table: "workouts",
-      operation: "insert",
-      id: undefined,
-      data: {
-        id: workoutId,
-        profile_id: userId,
-        started_at: now,
-      },
-    });
-
-    startSync();
+    try {
+      await supabase
+        .from("workouts")
+        .insert({ id: workoutId, profile_id: userId, started_at: now })
+        .throwOnError();
+    } catch {
+      set(initialState);
+      Toast.show({ type: "error", text1: "Couldn't start workout" });
+    }
   },
 
   finishWorkout: async () => {
     const state = get();
     if (state.workoutId === null) return;
 
-    pushToQueue({
-      table: "workouts",
-      operation: "update",
-      id: state.workoutId,
-      data: {
-        completed_at: new Date().toISOString(),
-      },
-    });
+    try {
+      await supabase
+        .from("workouts")
+        .update({ completed_at: new Date().toISOString() })
+        .eq("id", state.workoutId)
+        .throwOnError();
 
-    await stopSync();
-
-    set(initialState);
+      set(initialState);
+    } catch {
+      Toast.show({ type: "error", text1: "Couldn't finish workout, try again" });
+    }
   },
 
   discardWorkout: async () => {
     const state = get();
     if (state.workoutId === null) return;
 
-    pushToQueue({
-      table: "workouts",
-      operation: "delete",
-      id: state.workoutId,
-      data: undefined,
-    });
+    try {
+      await supabase
+        .from("workouts")
+        .delete()
+        .eq("id", state.workoutId)
+        .throwOnError();
 
-    await stopSync();
-
-    set(initialState);
+      set(initialState);
+    } catch {
+      Toast.show({ type: "error", text1: "Couldn't discard workout, try again" });
+    }
   },
 
-  addExercises: (newExercises) => {
+  addExercises: async (newExercises) => {
     const { exercises, workoutId } = get();
-
     if (!workoutId) return;
 
     const now = new Date().toISOString();
@@ -167,48 +151,59 @@ export const useWorkoutStore = create<WorkoutStore>()((set, get) => ({
         }) satisfies WorkoutState["exercises"][number],
     );
 
+    const addedIds = new Set(workoutExercises.map((e) => e.id));
+
     set({
       exercises: [...exercises, ...workoutExercises].sort(
         (a, b) => a.order - b.order,
       ),
     });
 
-    pushToQueue({
-      table: "workout_exercises",
-      operation: "insert",
-      data: workoutExercises.map(({ exercise, sets, ...rest }) => ({
-        ...rest,
-      })),
-      id: undefined,
-    });
+    try {
+      await supabase
+        .from("workout_exercises")
+        .insert(workoutExercises.map(({ exercise, sets, ...rest }) => rest))
+        .throwOnError();
+    } catch {
+      set((s) => ({
+        exercises: s.exercises.filter((ex) => !addedIds.has(ex.id)),
+      }));
+      Toast.show({ type: "error", text1: "Couldn't add exercise" });
+    }
   },
 
-  removeWorkoutExercise: (workoutExerciseId: string) => {
+  removeWorkoutExercise: async (workoutExerciseId) => {
+    const removed = get().exercises.find((ex) => ex.id === workoutExerciseId);
+
     set((s) => ({
       exercises: s.exercises.filter((ex) => ex.id !== workoutExerciseId),
     }));
 
-    pushToQueue({
-      table: "workout_exercises",
-      operation: "delete",
-      id: workoutExerciseId,
-      data: undefined,
-    });
+    try {
+      await supabase
+        .from("workout_exercises")
+        .delete()
+        .eq("id", workoutExerciseId)
+        .throwOnError();
+    } catch {
+      if (removed) {
+        set((s) => ({ exercises: [...s.exercises, removed] }));
+      }
+      Toast.show({ type: "error", text1: "Couldn't remove exercise" });
+    }
   },
 
-  addSet: (workoutExerciseId, defaults) => {
+  addSet: async (workoutExerciseId, defaults) => {
     const { exercises } = get();
-
     const exercise = exercises.find((ex) => ex.id === workoutExerciseId);
-
     if (!exercise) return;
 
     const setId = generateUUID();
     const now = new Date().toISOString();
-    console.log(exercise.sets.sort((a, b) => a.order - b.order));
     const order =
-      (exercise.sets.sort((a, b) => a.order - b.order)[exercise.sets.length - 1]
-        ?.order ?? 0) + 1;
+      (exercise.sets.sort((a, b) => a.order - b.order)[
+        exercise.sets.length - 1
+      ]?.order ?? 0) + 1;
 
     const setRow: Tables<"workout_exercise_sets"> = {
       id: setId,
@@ -228,21 +223,57 @@ export const useWorkoutStore = create<WorkoutStore>()((set, get) => ({
     set({
       exercises: exercises.map((ex) =>
         ex.id === workoutExerciseId
-          ? {
-              ...ex,
-              sets: [...ex.sets, setRow],
-            }
+          ? { ...ex, sets: [...ex.sets, setRow] }
           : ex,
       ),
     });
 
-    pushToQueue({
-      table: "workout_exercise_sets",
-      operation: "insert",
-      id: undefined,
-      data: setRow,
-    });
+    try {
+      await supabase
+        .from("workout_exercise_sets")
+        .insert(setRow)
+        .throwOnError();
+    } catch {
+      set((s) => ({
+        exercises: s.exercises.map((ex) =>
+          ex.id === workoutExerciseId
+            ? { ...ex, sets: ex.sets.filter((s) => s.id !== setId) }
+            : ex,
+        ),
+      }));
+      Toast.show({ type: "error", text1: "Couldn't add set" });
+    }
   },
 
-  removeSet: (workoutExerciseId, setId) => {},
+  removeSet: async (workoutExerciseId, setId) => {
+    const exercise = get().exercises.find((ex) => ex.id === workoutExerciseId);
+    const removed = exercise?.sets.find((s) => s.id === setId);
+
+    set((s) => ({
+      exercises: s.exercises.map((ex) =>
+        ex.id === workoutExerciseId
+          ? { ...ex, sets: ex.sets.filter((s) => s.id !== setId) }
+          : ex,
+      ),
+    }));
+
+    try {
+      await supabase
+        .from("workout_exercise_sets")
+        .delete()
+        .eq("id", setId)
+        .throwOnError();
+    } catch {
+      if (removed) {
+        set((s) => ({
+          exercises: s.exercises.map((ex) =>
+            ex.id === workoutExerciseId
+              ? { ...ex, sets: [...ex.sets, removed] }
+              : ex,
+          ),
+        }));
+      }
+      Toast.show({ type: "error", text1: "Couldn't remove set" });
+    }
+  },
 }));
