@@ -68,3 +68,21 @@ export const updateTemplateAsync = async (
 export const deleteTemplateAsync = async (templateId: string) => {
   await supabase.from("templates").delete().eq("id", templateId).throwOnError();
 };
+
+export const addTemplateExercisesAsync = async (
+  templateId: string,
+  exercises: Pick<TablesInsert<"template_exercises">, "id" | "exercise_id" | "order">[],
+) => {
+  await supabase
+    .from("template_exercises")
+    .insert(exercises.map((ex) => ({ ...ex, template_id: templateId })))
+    .throwOnError();
+};
+
+export const removeTemplateExerciseAsync = async (templateExerciseId: string) => {
+  await supabase
+    .from("template_exercises")
+    .delete()
+    .eq("id", templateExerciseId)
+    .throwOnError();
+};
