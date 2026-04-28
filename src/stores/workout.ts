@@ -33,6 +33,11 @@ export interface WorkoutActions {
       "id" | "created_at" | "updated_at" | "order" | "workout_exercise_id"
     >,
   ) => Promise<void>;
+  updateSet: (
+    workoutExerciseId: string,
+    setId: string,
+    updates: Partial<Pick<Tables<"workout_exercise_sets">, "reps" | "weight" | "distance" | "duration_sec">>,
+  ) => Promise<void>;
   removeSet: (workoutExerciseId: string, setId: string) => Promise<void>;
 }
 
@@ -242,6 +247,37 @@ export const useWorkoutStore = create<WorkoutStore>()((set, get) => ({
         ),
       }));
       Toast.show({ type: "error", text1: "Couldn't add set" });
+    }
+  },
+
+  updateSet: async (workoutExerciseId, setId, updates) => {
+    const exercise = get().exercises.find((ex) => ex.id === workoutExerciseId);
+    const original = exercise?.sets.find((s) => s.id === setId);
+    if (!original) return;
+
+    set((s) => ({
+      exercises: s.exercises.map((ex) =>
+        ex.id === workoutExerciseId
+          ? { ...ex, sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...updates } : s)) }
+          : ex,
+      ),
+    }));
+
+    try {
+      await supabase
+        .from("workout_exercise_sets")
+        .update(updates)
+        .eq("id", setId)
+        .throwOnError();
+    } catch {
+      set((s) => ({
+        exercises: s.exercises.map((ex) =>
+          ex.id === workoutExerciseId
+            ? { ...ex, sets: ex.sets.map((s) => (s.id === setId ? original : s)) }
+            : ex,
+        ),
+      }));
+      Toast.show({ type: "error", text1: "Couldn't update set" });
     }
   },
 

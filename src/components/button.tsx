@@ -171,6 +171,7 @@ export default function Button({
         style,
       ]}
       disabled={disabled}
+      activeOpacity={0.7}
     >
       {isLoading ? (
         <ActivityIndicator color={iconColor ?? foregroundColor} />
