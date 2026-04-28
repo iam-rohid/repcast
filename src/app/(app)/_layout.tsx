@@ -40,7 +40,13 @@ export default function AppLayout() {
       <Stack.Screen
         name="templates/create"
         options={{
-          title: "Create Template",
+          presentation: "fullScreenModal",
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="templates/[id]/edit"
+        options={{
           presentation: "fullScreenModal",
           headerShown: false,
         }}

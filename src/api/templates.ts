@@ -31,10 +31,40 @@ export const getTemplatesAsync = async (
   );
 };
 
+export const getTemplateAsync = async (templateId: string) => {
+  const { data } = await supabase
+    .from("templates")
+    .select(
+      "*, template_exercises(*, exercise:exercise_id(*), sets:template_exercise_sets(*))",
+    )
+    .eq("id", templateId)
+    .single()
+    .throwOnError();
+  return data;
+};
+
+type SetInput = {
+  id: string;
+  order: number;
+  reps?: number | null;
+  weight?: number | null;
+  distance?: number | null;
+  distance_unit?: TablesInsert<"template_exercise_sets">["distance_unit"];
+  duration_sec?: number | null;
+  weight_unit?: TablesInsert<"template_exercise_sets">["weight_unit"];
+};
+
+type ExerciseInput = {
+  id: string;
+  exercise_id: string;
+  order: number;
+  sets: SetInput[];
+};
+
 export const createTemplateAsync = async (
   userId: string,
   name: string,
-  exercises: Pick<TablesInsert<"template_exercises">, "id" | "exercise_id" | "order">[],
+  exercises: ExerciseInput[],
 ) => {
   const { data: template } = await supabase
     .from("templates")
@@ -47,8 +77,20 @@ export const createTemplateAsync = async (
   if (exercises.length > 0) {
     await supabase
       .from("template_exercises")
-      .insert(exercises.map((ex) => ({ ...ex, template_id: template.id })))
+      .insert(
+        exercises.map(({ sets: _, ...ex }) => ({
+          ...ex,
+          template_id: template.id,
+        })),
+      )
       .throwOnError();
+
+    const allSets = exercises.flatMap((ex) =>
+      ex.sets.map((s) => ({ ...s, template_exercise_id: ex.id })),
+    );
+    if (allSets.length > 0) {
+      await supabase.from("template_exercise_sets").insert(allSets).throwOnError();
+    }
   }
 
   return template.id;
@@ -84,5 +126,42 @@ export const removeTemplateExerciseAsync = async (templateExerciseId: string) =>
     .from("template_exercises")
     .delete()
     .eq("id", templateExerciseId)
+    .throwOnError();
+};
+
+export const addTemplateExerciseSetsAsync = async (
+  sets: TablesInsert<"template_exercise_sets">[],
+) => {
+  if (sets.length === 0) return;
+  await supabase.from("template_exercise_sets").insert(sets).throwOnError();
+};
+
+// Replaces all sets for an exercise — used during template edit to sync set changes.
+export const syncTemplateExerciseSetsAsync = async (
+  exerciseId: string,
+  sets: Pick<
+    TablesInsert<"template_exercise_sets">,
+    "id" | "order" | "reps" | "weight" | "distance" | "distance_unit" | "duration_sec" | "weight_unit"
+  >[],
+) => {
+  await supabase
+    .from("template_exercise_sets")
+    .delete()
+    .eq("template_exercise_id", exerciseId)
+    .throwOnError();
+
+  if (sets.length > 0) {
+    await supabase
+      .from("template_exercise_sets")
+      .insert(sets.map((s) => ({ ...s, template_exercise_id: exerciseId })))
+      .throwOnError();
+  }
+};
+
+export const removeTemplateExerciseSetAsync = async (setId: string) => {
+  await supabase
+    .from("template_exercise_sets")
+    .delete()
+    .eq("id", setId)
     .throwOnError();
 };
