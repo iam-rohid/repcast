@@ -7,8 +7,8 @@ import FullScreenLoadingModal from "@/components/full-screen-loading-modal";
 import Header, { HeaderIconButton } from "@/components/header";
 import Text from "@/components/text";
 import TextInput from "@/components/text-input";
-import { useTheme } from "@/providers/theme-provider";
 import { useTemplateEditor } from "@/providers/template-editor-provider";
+import { useTheme } from "@/providers/theme-provider";
 import { Tables } from "@/types/database.types";
 import {
   BottomSheetModal,
@@ -48,7 +48,11 @@ export default function TemplateEditor() {
     <BottomSheetModalProvider>
       <Box flex={1}>
         <Header
-          title={primaryButtonLabel === "Create" ? "Create Template" : "Edit Template"}
+          title={
+            primaryButtonLabel === "Create"
+              ? "Create Template"
+              : "Edit Template"
+          }
           headerLeft={() => (
             <HeaderIconButton onPress={() => router.back()}>
               {(props) => <XIcon {...props} />}
@@ -56,7 +60,7 @@ export default function TemplateEditor() {
           )}
           headerRight={() => (
             <Button
-              title={primaryButtonLabel}
+              label={primaryButtonLabel}
               size="sm"
               onPress={onSave}
               disabled={!name.trim() || exercises.length === 0}
@@ -81,7 +85,9 @@ export default function TemplateEditor() {
               sets={item.sets}
               onAddSet={() => addSet(item.id)}
               onRemoveExercise={() => removeExercise(item.id)}
-              onUpdateSet={(setId, updates) => updateSet(item.id, setId, updates)}
+              onUpdateSet={(setId, updates) =>
+                updateSet(item.id, setId, updates)
+              }
               onRemoveSet={(setId) => removeSet(item.id, setId)}
             />
           )}
@@ -103,7 +109,7 @@ export default function TemplateEditor() {
           ListFooterComponent={
             <Box pt="md">
               <Button
-                title="Add Exercises"
+                label="Add Exercises"
                 size="sm"
                 variant="secondary"
                 onPress={() => pickerRef.current?.present()}
@@ -118,8 +124,14 @@ export default function TemplateEditor() {
           snapPoints={["100%"]}
           enableDynamicSizing={false}
           topInset={insets.top}
-          backgroundStyle={{ backgroundColor: theme.colors.background }}
-          handleIndicatorStyle={{ backgroundColor: theme.colors.border }}
+          backgroundStyle={{
+            backgroundColor: theme.colors.modal,
+            borderTopLeftRadius: theme.borderRadii.xl,
+            borderTopRightRadius: theme.borderRadii.xl,
+          }}
+          handleIndicatorStyle={{
+            backgroundColor: theme.colors.border,
+          }}
         >
           <ExercisesPickerModalContent onPick={handleAddExercises} />
         </BottomSheetModal>

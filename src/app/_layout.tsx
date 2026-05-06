@@ -1,6 +1,7 @@
 import "react-native-reanimated";
 
 import NativeStackHeader from "@/components/native-stack-header";
+import Toast from "@/components/toast";
 import AuthProvider, { useAuth } from "@/providers/auth-provider";
 import ThemeProvider from "@/providers/theme-provider";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
@@ -11,8 +12,8 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import Toast from "react-native-toast-message";
 
 export const unstable_settings = {
   initialRouteName: "(app)",
@@ -40,20 +41,22 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider style={{ flex: 1 }}>
-        <BottomSheetModalProvider>
+    <KeyboardProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider style={{ flex: 1 }}>
           <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-              <ThemeProvider>
-                <RootLayoutNav />
-                <Toast />
-              </ThemeProvider>
-            </AuthProvider>
+            <ThemeProvider>
+              <AuthProvider>
+                <BottomSheetModalProvider>
+                  <RootLayoutNav />
+                  <Toast />
+                </BottomSheetModalProvider>
+              </AuthProvider>
+            </ThemeProvider>
           </QueryClientProvider>
-        </BottomSheetModalProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    </KeyboardProvider>
   );
 }
 

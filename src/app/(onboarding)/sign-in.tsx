@@ -47,18 +47,18 @@ export default function SignInScreen() {
             onEndSignIn={() => setIsLoading(false)}
           />
           <Box flexDirection="row" alignItems="center" gap="lg" my="md" px="lg">
-            <Box height={1} flex={1} backgroundColor="border" />
+            <Box height={1} flex={1} bg="border" />
             <Text color="mutedForeground" textTransform="uppercase">
               OR
             </Text>
-            <Box height={1} flex={1} backgroundColor="border" />
+            <Box height={1} flex={1} bg="border" />
           </Box>
           <Button
             variant="outlined"
-            title="Continue as Guest"
+            label="Continue as Guest"
             onPress={handleSignInAnonymously}
             disabled={isLoading || isSigningInAnonymously}
-            isLoading={isSigningInAnonymously}
+            loading={isSigningInAnonymously}
           />
         </Box>
       </SafeAreaView>

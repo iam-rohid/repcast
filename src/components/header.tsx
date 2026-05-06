@@ -16,7 +16,6 @@ import {
   Platform,
   Pressable,
   StyleProp,
-  StyleSheet,
   TextInputFocusEventData,
   TouchableOpacity,
   ViewStyle,
@@ -88,11 +87,9 @@ export default function Header({
         },
         style,
       ]}
-      backgroundColor="background"
-      borderBottomColor="border"
-      borderBottomWidth={StyleSheet.hairlineWidth}
+      bg="background"
     >
-      <Box px="sm" py="xs" gap="xs">
+      <Box px="lg" py="xs" gap="xs">
         {isSearching ? null : (
           <Box flexDirection="row" alignItems="center" height={40} gap="xs">
             {headerLeft ? (
@@ -115,15 +112,19 @@ export default function Header({
                 paddingHorizontal: isIOS ? 72 : 4,
               }}
             >
-              <Text
-                fontSize={20}
-                fontWeight="600"
-                lineHeight={24}
-                numberOfLines={1}
-                textAlign={isIOS ? "center" : "left"}
-              >
-                {title}
-              </Text>
+              {typeof title === "string" ? (
+                <Text
+                  fontSize={20}
+                  fontWeight="600"
+                  lineHeight={24}
+                  numberOfLines={1}
+                  textAlign={isIOS ? "center" : "left"}
+                >
+                  {title}
+                </Text>
+              ) : (
+                title
+              )}
             </Box>
             {headerRight ? (
               <Box
@@ -235,12 +236,16 @@ export function HeaderIconButton({
           height: 36,
           alignItems: "center",
           justifyContent: "center",
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+          borderRadius: theme.borderRadii.md,
+          backgroundColor: theme.colors.card,
         },
         typeof style === "function" ? style(state) : style,
       ]}
       {...props}
     >
-      {children?.({ size: 24, color: theme.colors.foreground })}
+      {children?.({ size: 20, color: theme.colors.foreground })}
     </Pressable>
   );
 }

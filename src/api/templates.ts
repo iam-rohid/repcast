@@ -75,21 +75,31 @@ export const createTemplateAsync = async (
     .throwOnError();
 
   if (exercises.length > 0) {
+    console.log(exercises.map((ex) => ({
+      id: ex.id,
+      exercise_id: ex.exercise_id,
+      order: ex.order,
+      template_id: template.id,
+    } satisfies TablesInsert<"template_exercises">)));
     await supabase
       .from("template_exercises")
       .insert(
-        exercises.map(({ sets: _, ...ex }) => ({
-          ...ex,
+        exercises.map((ex) => ({
+          id: ex.id,
+          exercise_id: ex.exercise_id,
+          order: ex.order,
           template_id: template.id,
-        })),
+        } satisfies TablesInsert<"template_exercises">)),
       )
       .throwOnError();
 
     const allSets = exercises.flatMap((ex) =>
-      ex.sets.map((s) => ({ ...s, template_exercise_id: ex.id })),
+      ex.sets.map((s) => ({ ...s, template_exercise_id: ex.id }))
     );
+    console.log(allSets);
     if (allSets.length > 0) {
-      await supabase.from("template_exercise_sets").insert(allSets).throwOnError();
+      await supabase.from("template_exercise_sets").insert(allSets)
+        .throwOnError();
     }
   }
 
@@ -113,7 +123,10 @@ export const deleteTemplateAsync = async (templateId: string) => {
 
 export const addTemplateExercisesAsync = async (
   templateId: string,
-  exercises: Pick<TablesInsert<"template_exercises">, "id" | "exercise_id" | "order">[],
+  exercises: Pick<
+    TablesInsert<"template_exercises">,
+    "id" | "exercise_id" | "order"
+  >[],
 ) => {
   await supabase
     .from("template_exercises")
@@ -121,7 +134,9 @@ export const addTemplateExercisesAsync = async (
     .throwOnError();
 };
 
-export const removeTemplateExerciseAsync = async (templateExerciseId: string) => {
+export const removeTemplateExerciseAsync = async (
+  templateExerciseId: string,
+) => {
   await supabase
     .from("template_exercises")
     .delete()
@@ -141,7 +156,14 @@ export const syncTemplateExerciseSetsAsync = async (
   exerciseId: string,
   sets: Pick<
     TablesInsert<"template_exercise_sets">,
-    "id" | "order" | "reps" | "weight" | "distance" | "distance_unit" | "duration_sec" | "weight_unit"
+    | "id"
+    | "order"
+    | "reps"
+    | "weight"
+    | "distance"
+    | "distance_unit"
+    | "duration_sec"
+    | "weight_unit"
   >[],
 ) => {
   await supabase

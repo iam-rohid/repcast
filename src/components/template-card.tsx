@@ -22,7 +22,7 @@ export function TemplateCard({ template }: { template: Template }) {
         gap="md"
       >
         <Box
-          bg="secondary"
+          bg="muted"
           width={40}
           height={40}
           alignItems="center"
@@ -66,13 +66,13 @@ export function TemplateCardSkeleton() {
         alignItems="center"
         justifyContent="center"
         borderRadius="md"
-        bg="secondary"
+        bg="muted"
       ></Box>
       <Box flex={1}>
-        <Box height={18} bg="secondary" width="40%" borderRadius="md" />
+        <Box height={18} bg="muted" width="40%" borderRadius="md" />
         <Box
           height={16}
-          bg="secondary"
+          bg="muted"
           width="60%"
           borderRadius="md"
           style={{ marginTop: 4 }}

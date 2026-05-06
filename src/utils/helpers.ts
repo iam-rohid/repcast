@@ -31,8 +31,7 @@ export function getWorkoutDuration(
   startedAt: string,
   completedAt?: string | null,
 ): string {
-  const ms =
-    (completedAt ? new Date(completedAt) : new Date()).getTime() -
+  const ms = (completedAt ? new Date(completedAt) : new Date()).getTime() -
     new Date(startedAt).getTime();
 
   const totalMinutes = Math.floor(ms / 60000);
@@ -49,4 +48,18 @@ export function getWorkoutDuration(
   const mins = totalMinutes % 60;
 
   return `${hours}h ${mins} min`;
+}
+
+export function formatClockTime(msec: number) {
+  const hours = Math.floor(msec / (1000 * 60 * 60));
+  msec -= hours * 1000 * 60 * 60;
+  const minutes = Math.floor(msec / (1000 * 60));
+  msec -= minutes * 1000 * 60;
+  const seconds = Math.floor(msec / 1000);
+
+  const formattedHours = hours.toString().padStart(2, "0");
+  const formattedMinutes = minutes.toString().padStart(2, "0");
+  const formattedSeconds = seconds.toString().padStart(2, "0");
+
+  return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
 }

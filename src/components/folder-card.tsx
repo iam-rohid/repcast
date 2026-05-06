@@ -45,7 +45,7 @@ export function FolderCard({
             alignItems="center"
             justifyContent="center"
             borderRadius="md"
-            bg="secondary"
+            bg="muted"
           >
             <FolderIcon size={24} color={theme.colors.foreground} />
           </Box>

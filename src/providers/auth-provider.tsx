@@ -1,5 +1,7 @@
+import { Tables } from "@/types/database.types";
 import { supabase } from "@/utils/supabase";
 import { Session } from "@supabase/supabase-js";
+import { useQuery } from "@tanstack/react-query";
 import React, {
   createContext,
   ReactNode,
@@ -13,6 +15,7 @@ export type AuthContextType =
   | {
       isAuthenticated: true;
       session: Session;
+      profile?: Tables<"profiles">;
     }
   | {
       isAuthenticated: false;
@@ -24,13 +27,30 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const profileQuery = useQuery({
+    queryKey: ["profile", session?.user.id],
+    enabled: !!session,
+    queryFn: async () => {
+      if (!session) {
+        throw new Error("Unauthorized");
+      }
+      const { data } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", session.user.id)
+        .limit(1)
+        .single()
+        .throwOnError();
+      return data;
+    },
+  });
 
   const value = useMemo(
     (): AuthContextType =>
       session
-        ? { isAuthenticated: true, session }
+        ? { isAuthenticated: true, session, profile: profileQuery.data }
         : { isAuthenticated: false, session },
-    [session],
+    [profileQuery.data, session],
   );
 
   useEffect(() => {

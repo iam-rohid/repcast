@@ -86,16 +86,15 @@ export default function SignInWithGoogleButton({
 
   return (
     <Button
-      title="Sign in with Google"
+      label="Sign in with Google"
       icon={(props) => <FontAwesome name="google" {...props} />}
       onPress={handleSignInWithGoogle}
       style={{
         backgroundColor: "#1974E8",
       }}
-      titleStyle={{ color: "#FFFFFF" }}
-      iconColor="#FFFFFF"
+      foregroundColor="#FFFFFF"
       disabled={disabled || isLoading}
-      isLoading={isLoading}
+      loading={isLoading}
     />
   );
 }

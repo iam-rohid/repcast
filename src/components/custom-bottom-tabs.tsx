@@ -1,30 +1,38 @@
 import { useTheme } from "@/providers/theme-provider";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, View } from "react-native";
 import Box from "./box";
 import Text from "./text";
-
-const TABS_HEIGHT = 52;
 
 export default function CustomBottomTabs({
   navigation,
   state,
   descriptors,
 }: BottomTabBarProps) {
-  const insets = useSafeAreaInsets();
   const theme = useTheme();
 
   return (
     <View
       style={{
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderColor: theme.colors.border,
-        backgroundColor: theme.colors.background,
+        paddingHorizontal: theme.spacing.lg,
+        paddingBottom: theme.spacing.lg,
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
       }}
     >
-      <Box flexDirection="row" height={TABS_HEIGHT + insets.bottom}>
+      <Box
+        flexDirection="row"
+        bg="card"
+        borderWidth={1}
+        borderColor="border"
+        borderRadius="full"
+        style={{
+          boxShadow: "0 8px 16px -2px rgba(0,0,0,0.2)",
+        }}
+      >
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const label =
@@ -64,16 +72,16 @@ export default function CustomBottomTabs({
                 flex: 1,
                 alignItems: "center",
                 justifyContent: "center",
-                paddingBottom: insets.bottom,
+                height: 64,
               }}
             >
               {options.tabBarIcon?.({ color, focused: isFocused, size: 24 })}
               <Text
                 style={{
                   color,
-                  fontSize: 12,
+                  fontSize: 10,
                   textAlign: "center",
-                  marginTop: 3,
+                  marginTop: 4,
                 }}
               >
                 {label}

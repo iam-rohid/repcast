@@ -8,7 +8,12 @@ export default function FullScreenLoadingModal({
 }) {
   return (
     <Modal transparent visible={visible}>
-      <Box flex={1} alignItems="center" justifyContent="center" bg="overlay">
+      <Box
+        flex={1}
+        alignItems="center"
+        justifyContent="center"
+        style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+      >
         <Box
           width={64}
           height={64}

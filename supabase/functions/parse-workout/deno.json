@@ -1,0 +1,9 @@
+{
+  "imports": {
+    "@supabase/functions-js": "jsr:@supabase/functions-js@^2",
+    "zod": "npm:zod",
+    "ai": "npm:ai",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2",
+    "@openrouter/ai-sdk-provider": "npm:@openrouter/ai-sdk-provider"
+  }
+}

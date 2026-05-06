@@ -114,11 +114,11 @@ export default function SignInWithAppleButton({
 
   return (
     <Button
-      title="Sign in with Apple"
+      label="Sign in with Apple"
       icon={(props) => <FontAwesome name="apple" {...props} />}
       onPress={handleSignInWithApple}
       disabled={disabled || isLoading}
-      isLoading={isLoading}
+      loading={isLoading}
     />
   );
 }

@@ -12,9 +12,8 @@ export default function WelcomeScreen() {
       <Box flex={1}></Box>
       <Box px="lg" py="md">
         <Button
-          title="Get Started"
+          label="Get Started"
           onPress={() => router.push("/(onboarding)/sign-in")}
-          size="sm"
         />
       </Box>
     </SafeAreaView>

@@ -1,201 +1,169 @@
 import { useTheme } from "@/providers/theme-provider";
-import React, { ComponentProps, ReactNode, useMemo } from "react";
+import { ReactNode } from "react";
 import {
   ActivityIndicator,
-  StyleProp,
-  Text,
-  TextStyle,
   TouchableOpacity,
-  ViewStyle,
+  TouchableOpacityProps,
 } from "react-native";
+import Box from "./box";
+import Text from "./text";
 
-export interface ButtonProps extends Omit<
-  ComponentProps<typeof TouchableOpacity>,
-  "children"
-> {
-  title?: ReactNode | string;
-  icon?: (props: { size: number; color: string }) => ReactNode;
-  iconSize?: number;
-  iconColor?: string;
+type Variant =
+  | "primary"
+  | "accent"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "outlined";
+
+interface ButtonProps extends Omit<TouchableOpacityProps, "children"> {
+  label?: ReactNode;
+  variant?: Variant;
+  loading?: boolean;
   size?: "sm" | "md" | "lg";
-  variant?: "default" | "secondary" | "outlined" | "ghost" | "destructive";
-  titleStyle?: StyleProp<TextStyle>;
-  isLoading?: boolean;
+  icon?: (props: { size: number; color: string }) => ReactNode;
+  rightIcon?: (props: { size: number; color: string }) => ReactNode;
+  foregroundColor?: string;
 }
 
 export default function Button({
-  title: label,
-  icon,
+  label,
+  variant = "primary",
+  loading = false,
   size = "md",
-  variant = "default",
-  style,
-  iconSize,
-  iconColor,
-  titleStyle,
+  icon,
+  rightIcon,
   disabled,
-  isLoading,
-  ...rest
+  foregroundColor,
+  style,
+  ...props
 }: ButtonProps) {
   const theme = useTheme();
 
-  const containerStyle = useMemo((): StyleProp<ViewStyle> => {
-    const styles: StyleProp<ViewStyle> = [];
-
-    switch (variant) {
-      case "secondary":
-        styles.push({
-          backgroundColor: theme.colors.secondary,
-        });
-        break;
-      case "destructive":
-        styles.push({
-          backgroundColor: theme.colors.destructive,
-        });
-        break;
-      case "ghost":
-        styles.push({
-          backgroundColor: theme.colors.background,
-        });
-        break;
-      case "outlined":
-        styles.push({
-          backgroundColor: theme.colors.background,
-          borderWidth: 1,
-          borderColor: theme.colors.border,
-        });
-        break;
-      default:
-        styles.push({
-          backgroundColor: theme.colors.primary,
-        });
-        break;
+  const variants: Record<
+    Variant,
+    {
+      bg: string;
+      text: string;
+      borderWidth?: number;
+      borderColor?: string;
+      boxShadow?: string;
     }
+  > = {
+    primary: {
+      bg: theme.colors.primary,
+      text: theme.colors.primaryForeground,
+      boxShadow: `rgba(255, 255, 255, 0.25) 0px 1px 0px inset, rgba(30, 40, 120, 0.25) 0px 1px 2px`,
+    },
+    accent: {
+      bg: theme.colors.accent,
+      text: theme.colors.accentForeground,
+      boxShadow: `rgba(255, 255, 255, 0.25) 0px 1px 0px inset, rgba(30, 40, 120, 0.25) 0px 1px 2px`,
+    },
+    secondary: {
+      bg: theme.colors.muted,
+      text: theme.colors.foreground,
+    },
+    outlined: {
+      bg: theme.colors.card,
+      text: theme.colors.foreground,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+    },
+    ghost: {
+      bg: "transparent",
+      text: theme.colors.mutedForeground,
+    },
+    danger: {
+      bg: theme.colors.muted,
+      text: theme.colors.destructive,
+    },
+  };
 
-    switch (size) {
-      case "sm":
-        styles.push({
-          height: 40,
-          borderRadius: 999,
-          paddingHorizontal: theme.spacing.lg,
-        });
-        break;
-      case "lg":
-        styles.push({
-          height: 52,
-          borderRadius: 999,
-          paddingHorizontal: theme.spacing.xl,
-        });
-        break;
-      default:
-        styles.push({
-          height: 48,
-          borderRadius: 999,
-          paddingHorizontal: theme.spacing.lg,
-        });
-        break;
-    }
+  const sizeStyles = {
+    sm: {
+      height: 36,
+      paddingHorizontal: 14,
+      fontSize: 14,
+      borderRadius: 12,
+      lineHeight: 20,
+    },
+    md: {
+      height: 48,
+      paddingHorizontal: 24,
+      fontSize: 16,
+      borderRadius: 14,
+      lineHeight: 24,
+    },
+    lg: {
+      height: 52,
+      paddingHorizontal: 32,
+      fontSize: 18,
+      borderRadius: 16,
+      lineHeight: 26,
+    },
+  };
 
-    return styles;
-  }, [
-    variant,
-    size,
-    theme.colors.secondary,
-    theme.colors.destructive,
-    theme.colors.background,
-    theme.colors.border,
-    theme.colors.primary,
-    theme.spacing.lg,
-    theme.spacing.xl,
-  ]);
-
-  const foregroundColor = useMemo(() => {
-    switch (variant) {
-      case "secondary":
-        return theme.colors.secondaryForeground;
-      case "destructive":
-        return theme.colors.destructiveForeground;
-      case "ghost":
-        return theme.colors.foreground;
-      case "outlined":
-        return theme.colors.foreground;
-      default:
-        return theme.colors.primaryForeground;
-    }
-  }, [
-    theme.colors.destructiveForeground,
-    theme.colors.foreground,
-    theme.colors.primaryForeground,
-    theme.colors.secondaryForeground,
-    variant,
-  ]);
-
-  const textStyle = useMemo((): StyleProp<TextStyle> => {
-    const styles: StyleProp<TextStyle> = [{ color: foregroundColor }];
-
-    switch (size) {
-      case "sm":
-        styles.push({
-          fontSize: 13,
-        });
-        break;
-      case "lg":
-        styles.push({
-          fontSize: 15,
-          fontWeight: "700",
-        });
-        break;
-      default:
-        styles.push({
-          fontSize: 14,
-        });
-        break;
-    }
-
-    return styles;
-  }, [foregroundColor, size]);
+  const variantStyle = variants[variant];
+  const sizeStyle = sizeStyles[size];
 
   return (
     <TouchableOpacity
-      {...rest}
       style={[
         {
-          flexDirection: "row",
+          backgroundColor: variantStyle.bg,
+          borderRadius: sizeStyle.borderRadius,
+          height: sizeStyle.height,
+          paddingHorizontal: sizeStyle.paddingHorizontal,
           alignItems: "center",
           justifyContent: "center",
-          gap: theme.spacing.md,
-        },
-        containerStyle,
-        {
-          opacity: disabled ? 0.5 : 1,
+          flexDirection: "row",
+          opacity: disabled || loading ? 0.5 : 1,
+          borderWidth: variantStyle.borderWidth,
+          borderColor: variantStyle.borderColor,
+          gap:
+            size === "sm"
+              ? theme.spacing.xs
+              : size === "lg"
+                ? theme.spacing.md
+                : theme.spacing.sm,
+          boxShadow: disabled || loading ? "none" : variantStyle.boxShadow,
         },
         style,
       ]}
-      disabled={disabled}
+      disabled={disabled || loading}
       activeOpacity={0.7}
+      {...props}
     >
-      {isLoading ? (
-        <ActivityIndicator color={iconColor ?? foregroundColor} />
-      ) : (
-        icon?.({
-          size: iconSize ?? (size === "sm" ? 18 : size === "lg" ? 22 : 20),
-          color: iconColor ?? foregroundColor,
-        })
-      )}
-      {typeof label === "string" ? (
+      {loading ? (
+        <ActivityIndicator color={foregroundColor ?? variantStyle.text} />
+      ) : icon ? (
+        <Box>
+          {icon({
+            size: size === "sm" ? 18 : size === "lg" ? 22 : 20,
+            color: foregroundColor ?? variantStyle.text,
+          })}
+        </Box>
+      ) : null}
+      {label ? (
         <Text
-          style={[
-            {
-              fontWeight: "600",
-            },
-            textStyle,
-            titleStyle,
-          ]}
+          fontSize={sizeStyle.fontSize}
+          lineHeight={sizeStyle.lineHeight}
+          fontWeight={size === "sm" ? "500" : size === "md" ? "500" : "600"}
+          style={{ color: foregroundColor ?? variantStyle.text }}
+          numberOfLines={1}
         >
           {label}
         </Text>
-      ) : (
-        label
-      )}
+      ) : null}
+      {loading ? null : rightIcon ? (
+        <Box>
+          {rightIcon({
+            size: size === "sm" ? 18 : size === "lg" ? 22 : 20,
+            color: foregroundColor ?? variantStyle.text,
+          })}
+        </Box>
+      ) : null}
     </TouchableOpacity>
   );
 }
